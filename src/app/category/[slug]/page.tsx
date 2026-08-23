@@ -14,11 +14,14 @@ export async function generateMetadata({
   if (products.length === 0) return {};
 
   const categoryName = products[0].categoryName;
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   return {
     title: `Best ${categoryName} Alternatives & Open Source Solutions (2026)`,
     description: `Discover verified ${categoryName} alternatives and open source SaaS solutions. Compare 19-dimension decision ratings, commercial competitors, free tiers, and self-hosted replacements.`,
+    alternates: {
+      canonical: `${baseUrl}/category/${slug}`,
+    },
     keywords: [
       `${categoryName} alternatives`,
       `best ${categoryName} software 2026`,
@@ -26,10 +29,12 @@ export async function generateMetadata({
       `free ${categoryName} tools`,
       `self-hosted ${categoryName}`,
       `open source SaaS solutions`,
+      `top ${categoryName} competitors`,
     ],
     openGraph: {
       title: `Best ${categoryName} Alternatives & Open Source Solutions`,
       description: `Explore top verified open source alternatives and decision scores for ${categoryName} software tools.`,
+      url: `${baseUrl}/category/${slug}`,
       images: [
         {
           url: '/saas-decision.webp',
@@ -64,7 +69,7 @@ export default async function CategoryPage({
   }
 
   const categoryName = productsInCategory[0].categoryName;
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   // Find relevant open-source alternatives in this category
   const allOss = getAllUniqueOpenSourceTools();
@@ -124,6 +129,25 @@ export default async function CategoryPage({
     ],
   };
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: categoryName,
+        item: `${baseUrl}/category/${slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="space-y-12 max-w-6xl mx-auto py-6 pb-16">
       <script
@@ -133,6 +157,10 @@ export default async function CategoryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Breadcrumb */}

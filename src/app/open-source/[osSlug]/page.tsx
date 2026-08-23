@@ -14,12 +14,15 @@ export async function generateMetadata({
   if (!tool) return {};
 
   const profile = getOssTechnicalProfile(tool);
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
   const replacedNames = tool.replacedProducts.slice(0, 3).map((p) => p.name).join(', ');
 
   return {
     title: `${tool.name} Self-Hosting Guide: Free Open Source Alternative to ${replacedNames || 'Commercial SaaS'}`,
     description: `Step-by-step action guide to self-hosting ${tool.name} with Docker Compose. Replace ${replacedNames} with zero monthly seat fees and 100% data sovereignty.`,
+    alternates: {
+      canonical: `${baseUrl}/open-source/${osSlug}`,
+    },
     keywords: [
       tool.name,
       `${tool.name} self host`,
@@ -28,10 +31,12 @@ export async function generateMetadata({
       `${tool.name} vs ${tool.replacedProducts[0]?.name || 'SaaS'}`,
       `how to install ${tool.name}`,
       `open source ${profile.functionalRole}`,
+      `is ${tool.name} open source`,
     ],
     openGraph: {
       title: `${tool.name} Production Self-Hosting Guide & Docker Runbook`,
       description: `Complete technical deployment runbook for ${tool.name}. Includes Docker Compose, hardware specs, reverse proxy, and migration checklist.`,
+      url: `${baseUrl}/open-source/${osSlug}`,
       images: [
         {
           url: '/saas-decision.webp',
@@ -60,7 +65,7 @@ export default async function OpenSourceToolPage({
   if (!tool) notFound();
 
   const profile = getOssTechnicalProfile(tool);
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
   const replacedPrimary = tool.replacedProducts[0]?.name || 'Commercial SaaS';
 
   // Schema.org HowTo Schema for Step-by-Step Deployment
@@ -109,7 +114,7 @@ export default async function OpenSourceToolPage({
         name: `What are the minimum hardware requirements to self-host ${tool.name}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Minimum specs: ${profile.hardwareMin.cpu}, ${profile.hardwareMin.ram}, ${profile.hardwareMin.disk}. Recommended: ${profile.hardwareRec.cpu}, ${profile.hardwareRec.ram}, ${profile.hardwareRec.disk}.`,
+          text: `${tool.name} requires a minimum of ${profile.hardwareMin.cpu}, ${profile.hardwareMin.ram} RAM, and ${profile.hardwareMin.disk} storage. Recommended: ${profile.hardwareRec.cpu}, ${profile.hardwareRec.ram}, ${profile.hardwareRec.disk}.`,
         },
       },
       {
@@ -119,6 +124,31 @@ export default async function OpenSourceToolPage({
           '@type': 'Answer',
           text: `Yes, ${tool.name} is open-source (${tool.license || 'Open Source License'}). You can run unlimited team users on your own server with $0 monthly seat fees.`,
         },
+      },
+    ],
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Open Source',
+        item: `${baseUrl}/open-source`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: tool.name,
+        item: `${baseUrl}/open-source/${tool.slug}`,
       },
     ],
   };
@@ -136,6 +166,10 @@ export default async function OpenSourceToolPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Breadcrumb */}

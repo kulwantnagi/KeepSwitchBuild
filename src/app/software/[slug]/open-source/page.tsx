@@ -13,22 +13,28 @@ export async function generateMetadata({
   const prod = getSoftwareBySlug(slug);
   if (!prod) return {};
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   return {
-    title: `Top Open Source ${prod.name} Alternatives and SaaS Solutions`,
-    description: `Discover verified open source alternatives to ${prod.name}. Self-host free open-source software solutions on Hostinger or DigitalOcean with zero monthly subscription fees.`,
+    title: `Is ${prod.name} Open Source? Top Self-Hosted Alternatives (2026)`,
+    description: `Find out if ${prod.name} is open source and explore verified self-hosted replacements with GitHub stars, Docker guides, and zero monthly subscription fees.`,
+    alternates: {
+      canonical: `${baseUrl}/software/${prod.slug}/open-source`,
+    },
     keywords: [
+      `is ${prod.name} open source`,
       `open source ${prod.name} alternative`,
-      `self-host ${prod.name}`,
+      `self host ${prod.name}`,
+      `${prod.name} self hosted`,
+      `${prod.name} github`,
       `free ${prod.name} open source`,
       `${prod.name} alternatives`,
       `open source SaaS solutions`,
-      `self-hosted software`,
     ],
     openGraph: {
-      title: `Top Open Source ${prod.name} Alternatives and SaaS Solutions`,
+      title: `Is ${prod.name} Open Source? Top Self-Hosted Alternatives (2026)`,
       description: `Verified self-hostable open-source alternatives to ${prod.name} offering 100% data sovereignty and zero seat fees.`,
+      url: `${baseUrl}/software/${prod.slug}/open-source`,
       images: [
         {
           url: '/saas-decision.webp',
@@ -40,7 +46,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `Top Open Source ${prod.name} Alternatives and SaaS Solutions`,
+      title: `Is ${prod.name} Open Source? Top Self-Hosted Alternatives (2026)`,
       description: `Verified self-hostable open-source alternatives to ${prod.name} offering 100% data sovereignty and zero seat fees.`,
       images: [
         `${baseUrl}/api/og?slug=${prod.slug}&title=Open+Source+${encodeURIComponent(prod.name)}+Alternatives`,
@@ -58,6 +64,8 @@ export default async function OpenSourcePage({
   const { slug } = await params;
   const prod = getSoftwareBySlug(slug);
   if (!prod) notFound();
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   const relatedCategorySoftware = getRelatedSoftwareByCategory(
     prod.categorySlug,
@@ -109,6 +117,45 @@ volumes:
           text: `You can self-host ${topOss?.name || 'an open-source replacement'} on any VPS (such as Hostinger or DigitalOcean starting at $4-$5/month) using Docker Compose for 100% data sovereignty and zero monthly subscription fees.`,
         },
       },
+      {
+        '@type': 'Question',
+        name: `What are the benefits of self-hosting ${topOss?.name || 'an open-source alternative'}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Self-hosting eliminates recurring per-seat fees, keeps all sensitive customer data within your own infrastructure, and gives full code-level freedom for customizations.`,
+        },
+      },
+    ],
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: prod.categoryName,
+        item: `${baseUrl}/category/${prod.categorySlug}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: prod.name,
+        item: `${baseUrl}/software/${prod.slug}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: 'Open Source',
+        item: `${baseUrl}/software/${prod.slug}/open-source`,
+      },
     ],
   };
 
@@ -117,6 +164,10 @@ volumes:
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Breadcrumbs */}

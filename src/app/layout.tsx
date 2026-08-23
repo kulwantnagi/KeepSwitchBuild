@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Header from '@/components/common/Header';
 import './globals.css';
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

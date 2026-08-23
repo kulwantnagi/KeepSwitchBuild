@@ -21,26 +21,29 @@ export async function generateMetadata({
 
   const scores = evaluateSoftware(prod.assessment);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   return {
-    title: `${prod.name} Alternatives and Open Source SaaS Solutions`,
-    description: `Discover verified ${prod.name} alternatives and open source SaaS solutions. Compare pricing, self-hosted replacements, KEEP/SWITCH/SELF-HOST decision scores, and cost optimization for ${prod.name}.`,
+    title: `${prod.name} (2026): Pricing, Review, Scores & Alternatives`,
+    description: `Explore verified ${prod.name} review, 2026 pricing plans, deterministic KEEP/SWITCH scores, pros & cons, and top commercial & open-source alternatives.`,
     alternates: {
       canonical: `${baseUrl}/software/${prod.slug}`,
     },
     keywords: [
-      `${prod.name} alternatives`,
-      `open source ${prod.name} alternative`,
-      `${prod.name} competitors`,
-      `self-host ${prod.name}`,
-      `free ${prod.name} alternative`,
-      `open source SaaS solutions`,
       `${prod.name} pricing`,
+      `${prod.name} alternatives`,
+      `${prod.name} review`,
+      `${prod.name} competitors`,
+      `is ${prod.name} open source`,
+      `self host ${prod.name}`,
+      `free ${prod.name} alternative`,
+      `${prod.name} cost`,
+      `open source SaaS solutions`,
+      `alternative to ${prod.name}`,
     ],
     openGraph: {
-      title: `${prod.name} Alternatives and Open Source SaaS Solutions`,
-      description: `Discover verified ${prod.name} alternatives and open source SaaS solutions. Primary recommendation: ${scores.primaryDecision.replace('_', ' ')} (${scores.confidence}% confidence).`,
+      title: `${prod.name} Review, Pricing, Scores & Alternatives (2026)`,
+      description: `Discover verified ${prod.name} alternatives, pricing plans, and decision scores. Primary recommendation: ${scores.primaryDecision.replace('_', ' ')} (${scores.confidence}% confidence).`,
       url: `${baseUrl}/software/${prod.slug}`,
       images: [
         {
@@ -53,8 +56,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${prod.name} Alternatives and Open Source SaaS Solutions`,
-      description: `Discover verified ${prod.name} alternatives and open source SaaS solutions. Primary verdict: ${scores.primaryDecision.replace('_', ' ')} (${scores.confidence}% confidence).`,
+      title: `${prod.name} (2026): Pricing, Review, Scores & Alternatives`,
+      description: `Discover verified ${prod.name} alternatives, pricing plans, and decision scores. Primary verdict: ${scores.primaryDecision.replace('_', ' ')} (${scores.confidence}% confidence).`,
       images: [
         `${baseUrl}/api/og?slug=${prod.slug}`,
         `${baseUrl}/saas-decision.webp`,
@@ -106,36 +109,63 @@ export default async function SoftwarePage({
     })),
   };
 
+  const hasFreeTier = prod.pricing.some((p) => p.freeTier);
+  const startingPaidPlan = prod.pricing.find((p) => p.basePrice > 0);
+  const topOssNames = prod.openSourceAlternatives && prod.openSourceAlternatives.length > 0
+    ? prod.openSourceAlternatives.map((a) => a.name).join(', ')
+    : 'community open-source replacements';
+  const topCommNames = prod.verifiedCommercialAlternatives && prod.verifiedCommercialAlternatives.length > 0
+    ? prod.verifiedCommercialAlternatives.map((a) => a.name).join(', ')
+    : 'leading category competitors';
+
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
       {
         '@type': 'Question',
-        name: `Should you keep or switch from ${prod.name}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `Based on our deterministic 0-100 evaluation engine, the primary recommendation for ${prod.name} is ${scores.primaryDecision.replace('_', ' ')} with a confidence level of ${scores.confidence}%. ${scores.primaryDecision === 'KEEP' ? `${prod.name} provides high retention value and deep operational integrations.` : `${prod.name} can be optimized or replaced with cheaper commercial or self-hosted alternatives.`}`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `What are the top open-source alternatives to ${prod.name}?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: prod.openSourceAlternatives && prod.openSourceAlternatives.length > 0
-            ? `${prod.name} can be self-hosted using open-source repositories like ${prod.openSourceAlternatives.map(a => a.name).join(', ')}.`
-            : `Open-source self-hosted alternatives allow teams to cut monthly recurring costs by up to 90% by hosting on VPS servers like Hostinger or Hetzner.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: `How much does ${prod.name} cost per month?`,
+        name: `How much does ${prod.name} cost per month in 2026?`,
         acceptedAnswer: {
           '@type': 'Answer',
           text: prod.pricing && prod.pricing.length > 0
-            ? `${prod.name} plans start at $${prod.pricing[0].basePrice}/mo for the ${prod.pricing[0].name} tier.`
-            : `${prod.name} pricing varies based on team seat count and enterprise feature tiers.`,
+            ? `${prod.name} pricing starts at ${hasFreeTier ? 'Free for the entry tier' : `$${prod.pricing[0].basePrice}/mo`}${startingPaidPlan ? `, with paid plans starting at $${startingPaidPlan.basePrice}/mo (${startingPaidPlan.name})` : ''}.`
+            : `${prod.name} pricing varies based on seat count and customized enterprise requirements.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Is there a free version of ${prod.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: hasFreeTier
+            ? `Yes, ${prod.name} offers a free tier or free plan with essential features.`
+            : `No, ${prod.name} does not offer a permanent free tier, but users can evaluate free open-source alternatives like ${topOssNames}.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `What are the best alternatives to ${prod.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Top commercial alternatives to ${prod.name} include ${topCommNames}. For self-hosted open-source options with zero recurring seat fees, consider ${topOssNames}.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Is ${prod.name} open source or self-hostable?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: prod.openSourceAlternatives && prod.openSourceAlternatives.length > 0
+            ? `While ${prod.name} is proprietary SaaS, you can self-host verified open-source replacements such as ${topOssNames} to maintain complete data sovereignty.`
+            : `${prod.name} is a proprietary closed-source SaaS platform.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Should you keep or switch from ${prod.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Based on our deterministic 0-100 evaluation engine, the primary recommendation for ${prod.name} is ${scores.primaryDecision.replace('_', ' ')} with a confidence score of ${scores.confidence}%. ${scores.primaryDecision === 'KEEP' ? `${prod.name} provides high retention justification with a KEEP score of ${scores.keepScore}/100.` : `Switching or self-hosting can unlock significant TCO savings.`}`,
         },
       },
     ],
@@ -144,7 +174,7 @@ export default async function SoftwarePage({
   const alternatives = ALL_SOFTWARE_PRODUCTS.filter((p) => p.slug !== prod.slug && p.categorySlug === prod.categorySlug).slice(0, 3);
   const relatedCategories = Array.from(new Set(ALL_SOFTWARE_PRODUCTS.map((p) => p.categoryName))).slice(0, 6);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -174,7 +204,7 @@ export default async function SoftwarePage({
   const speakableJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: `${prod.name} Alternatives and Decision Analysis`,
+    name: `${prod.name} Review, Pricing & Alternatives`,
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['h1', '.summary-text', '.decision-verdict'],

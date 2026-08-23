@@ -1,10 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_SOFTWARE_PRODUCTS, getTopComparisonPairs } from '@/domain/catalog-service';
 import { CATEGORY_TREE } from '@/domain/category-navigation';
 
-export const metadata = {
-  title: 'Compare SaaS Applications & Head-to-Head Decision Matrix | SaaS Decision Engine',
-  description: 'Evaluate side-by-side head-to-head decision scores (KEEP, SWITCH, SELF-HOST, AUTOMATE, BUILD) and 3-year TCO for 1,010+ leading software tools.',
+export const metadata: Metadata = {
+  title: 'Compare SaaS Applications & Head-to-Head Decision Matrix (2026)',
+  description: 'Evaluate side-by-side head-to-head decision scores (KEEP, SWITCH, SELF-HOST, AUTOMATE, BUILD) and 3-year TCO for leading software tools.',
+  alternates: {
+    canonical: 'https://www.saasdecision.com/compare',
+  },
+  keywords: [
+    'compare saas applications',
+    'software comparison matrix',
+    'saas decision engine',
+    'head to head software comparison',
+    'saas alternatives comparison',
+  ],
 };
 
 export default function CompareHubPage() {

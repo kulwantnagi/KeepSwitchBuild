@@ -5,7 +5,7 @@ import { evaluateSoftware } from '@/domain/decision-engine';
 export const runtime = 'edge';
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   let markdown = `# SaaS Decision — Complete Software Intelligence & Open-Source Database (Full LLM Feed)
 

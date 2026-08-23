@@ -15,21 +15,29 @@ export async function generateMetadata({
   if (!pair) return {};
 
   const { prodA, prodB } = pair;
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   return {
-    title: `${prodA.name} vs ${prodB.name}: Alternatives and Open Source SaaS Solutions`,
-    description: `Compare ${prodA.name} vs ${prodB.name} pricing, feature parity, and open source SaaS alternatives. Get deterministic KEEP, SWITCH & SELF-HOST decision scores.`,
+    title: `${prodA.name} vs ${prodB.name} (2026): Feature, Pricing & Score Comparison`,
+    description: `Compare ${prodA.name} vs ${prodB.name} side-by-side in 2026. Review 3-year TCO projections, feature parity, KEEP/SWITCH scores, and self-hosted open-source alternatives.`,
+    alternates: {
+      canonical: `${baseUrl}/compare/${slugPair}`,
+    },
     keywords: [
       `${prodA.name} vs ${prodB.name}`,
+      `${prodB.name} vs ${prodA.name}`,
+      `${prodA.name} or ${prodB.name}`,
+      `${prodA.name} compared to ${prodB.name}`,
       `${prodA.name} alternatives`,
       `${prodB.name} alternatives`,
-      `open source alternatives to ${prodA.name}`,
+      `difference between ${prodA.name} and ${prodB.name}`,
+      `open source alternative to ${prodA.name}`,
       `open source SaaS solutions`,
     ],
     openGraph: {
-      title: `${prodA.name} vs ${prodB.name}: Alternatives and Open Source SaaS Solutions`,
+      title: `${prodA.name} vs ${prodB.name} (2026): Feature, Pricing & Score Comparison`,
       description: `Evaluate feature parity, pricing models, and open-source alternatives for ${prodA.name} and ${prodB.name}.`,
+      url: `${baseUrl}/compare/${slugPair}`,
       images: [
         {
           url: '/saas-decision.webp',
@@ -41,7 +49,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${prodA.name} vs ${prodB.name}: Alternatives and Open Source SaaS Solutions`,
+      title: `${prodA.name} vs ${prodB.name} (2026): Feature, Pricing & Score Comparison`,
       description: `Compare ${prodA.name} vs ${prodB.name} pricing, feature parity, and open source SaaS alternatives.`,
       images: [
         `${baseUrl}/api/og?title=${encodeURIComponent(prodA.name)}+vs+${encodeURIComponent(prodB.name)}`,
@@ -71,6 +79,8 @@ export default async function ComparePage({
     6
   );
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
+
   const tco5_A = ((prodA.pricing[0]?.pricePerSeat || prodA.pricing[0]?.basePrice || 10) * 5 * 36).toLocaleString();
   const tco5_B = ((prodB.pricing[0]?.pricePerSeat || prodB.pricing[0]?.basePrice || 10) * 5 * 36).toLocaleString();
   const tco25_A = ((prodA.pricing[0]?.pricePerSeat || prodA.pricing[0]?.basePrice || 10) * 25 * 36).toLocaleString();
@@ -99,11 +109,45 @@ export default async function ComparePage({
       },
       {
         '@type': 'Question',
-        name: `Are there open-source alternatives to ${prodA.name} and ${prodB.name}?`,
+        name: `Are there free or open-source alternatives to ${prodA.name} and ${prodB.name}?`,
         acceptedAnswer: {
           '@type': 'Answer',
           text: `Yes. Verified open-source alternatives include ${prodA.openSourceAlternatives?.map((o) => o.name).join(', ') || 'community solutions'} for ${prodA.name}, and ${prodB.openSourceAlternatives?.map((o) => o.name).join(', ') || 'community solutions'} for ${prodB.name}.`,
         },
+      },
+      {
+        '@type': 'Question',
+        name: `Which tool is easier to migrate or build custom?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${prodA.name} has a build complexity rating of ${prodA.assessment.buildComplexity}/5 and API score of ${prodA.assessment.apiAvailability}/5. ${prodB.name} has a build complexity rating of ${prodB.assessment.buildComplexity}/5 and API score of ${prodB.assessment.apiAvailability}/5.`,
+        },
+      },
+    ],
+  };
+
+  // BreadcrumbList Schema
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: prodA.categoryName,
+        item: `${baseUrl}/category/${prodA.categorySlug}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: `${prodA.name} vs ${prodB.name}`,
+        item: `${baseUrl}/compare/${slugPair}`,
       },
     ],
   };
@@ -127,6 +171,10 @@ export default async function ComparePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Breadcrumb */}

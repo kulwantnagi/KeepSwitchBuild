@@ -2,7 +2,7 @@ import { ALL_SOFTWARE_PRODUCTS, getAllUniqueOpenSourceTools, getTopComparisonPai
 import { CATEGORY_TREE } from '@/domain/category-navigation';
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://saas-decision.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.saasdecision.com';
 
   const now = new Date();
 

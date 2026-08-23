@@ -5,6 +5,9 @@ import { getAllUniqueOpenSourceTools } from '@/domain/catalog-service';
 export const metadata: Metadata = {
   title: 'Open Source SaaS Alternatives Directory (2026) | SaaS Decision',
   description: 'Explore 325+ verified open-source software tools that replace commercial SaaS products. Free, self-hostable, with zero seat fees and 100% data sovereignty.',
+  alternates: {
+    canonical: 'https://www.saasdecision.com/open-source',
+  },
   keywords: [
     'open source software directory',
     'open source saas alternatives',
